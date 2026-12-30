@@ -52,6 +52,9 @@ function updateHero(track) {
   heroArtwork.src = artworkUrl(track, 600);
   heroArtwork.alt = `Обложка: ${track.trackName}`;
   heroArtwork.hidden = false;
+  const isLocalTrack = track.previewUrl?.startsWith("./musics/");
+  const durationSeconds = Math.ceil(Math.min(track.trackTimeMillis || 30000, 30000) / 1000);
+  document.querySelector("#heroDuration").textContent = `${isLocalTrack ? "ПОЛНЫЙ ТРЕК" : "ПРЕВЬЮ"} · ${durationSeconds} СЕК`;
   document.querySelector("#heroPlay").onclick = () => playTrack(track.trackId);
   document.querySelector("#heroLike").onclick = () => setLiked(track, !favorites.has(track.trackId));
   syncLikeButtons();
@@ -91,32 +94,67 @@ async function searchTracks(term = "indie pop") {
   const requestId = String(Date.now());
   trackList.dataset.request = requestId;
   trackList.innerHTML = '<div class="loading-state"><span class="loading-spinner"></span>Подбираем музыку для тебя...</div>';
+  let localTracks = [];
+  try {
+    const localResponse = await fetch("./musics/catalog.json");
+    if (!localResponse.ok) throw new Error(`Local music catalog returned ${localResponse.status}`);
+    localTracks = await localResponse.json();
+    if (trackList.dataset.request !== requestId) return;
+    tracks = localTracks;
+    if (tracks.length) {
+      document.querySelector("#listHeading").innerHTML = 'Музыка из каталога <span>✳</span>';
+      renderTracks();
+      updateHero(tracks[0]);
+    }
+  } catch (error) {
+    console.error("Could not load the local music catalog.", error);
+  }
+
+  if (trackList.dataset.request !== requestId) return;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 7000);
   try {
     const url = new URL("https://itunes.apple.com/search");
     url.search = new URLSearchParams({ term, entity: "song", limit: "12", media: "music" });
-    const response = await fetch(url);
+    const response = await fetch(url, { signal: controller.signal });
     if (!response.ok) throw new Error(`iTunes Search returned ${response.status}`);
     const data = await response.json();
     if (trackList.dataset.request !== requestId) return;
-    tracks = data.results.filter((track) => track.previewUrl && track.trackId);
-    if (!tracks.length) {
-      trackList.innerHTML = '<div class="empty-state">Не нашли треки с превью. Попробуй другой запрос.</div>';
-      updatePlayer();
+    const onlineTracks = data.results.filter((track) => track.previewUrl && track.trackId);
+    if (!onlineTracks.length) {
+      tracks = localTracks;
+      if (tracks.length) {
+        document.querySelector("#listHeading").innerHTML = 'Музыка из каталога <span>✳</span>';
+        renderTracks();
+        updateHero(tracks[0]);
+      } else {
+        trackList.innerHTML = '<div class="empty-state">В каталоге пока нет треков.</div>';
+      }
       return;
     }
+    tracks = onlineTracks;
     document.querySelector("#listHeading").innerHTML = `${escapeHtml(term === "indie pop" ? "На твоей волне" : `Результаты: ${term}`)} <span>✳</span>`;
     renderTracks();
     updateHero(tracks[0]);
     updatePlayer();
   } catch (error) {
-    console.error("Could not load music search results.", error);
+    console.warn("Could not load online music search; keeping the local catalog.", error);
     if (trackList.dataset.request === requestId) {
-      trackList.innerHTML = '<div class="empty-state">Не удалось загрузить музыку. Проверь подключение и попробуй ещё раз.</div>';
-      document.querySelector("#heroTitle").textContent = "Музыка ждёт";
-      document.querySelector("#heroArtist").textContent = "Подключись к интернету, чтобы искать треки";
-      document.querySelector("#heroArtwork").hidden = true;
-      document.querySelector("#playerArtwork").hidden = true;
+      if (tracks.length) {
+        document.querySelector("#listHeading").innerHTML = 'Музыка из каталога <span>✳</span>';
+        renderTracks();
+        updateHero(tracks[0]);
+        showToast("Офлайн-каталог включён");
+      } else {
+        trackList.innerHTML = '<div class="empty-state">Музыку не удалось загрузить. Проверь подключение и попробуй ещё раз.</div>';
+        document.querySelector("#heroTitle").textContent = "Музыка ждёт";
+        document.querySelector("#heroArtist").textContent = "Подключись к интернету, чтобы искать треки";
+        document.querySelector("#heroArtwork").hidden = true;
+        document.querySelector("#playerArtwork").hidden = true;
+      }
     }
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

@@ -1,0 +1,56 @@
+[
+  {
+    "trackId": 10001,
+    "trackName": "Утренний свет",
+    "artistName": "Волна · CC0",
+    "collectionName": "Тихие мелодии",
+    "artworkUrl100": "./musics/cover.svg",
+    "previewUrl": "./musics/morning-light.wav",
+    "trackTimeMillis": 20000
+  },
+  {
+    "trackId": 10002,
+    "trackName": "Тихий космос",
+    "artistName": "Волна · CC0",
+    "collectionName": "Тихие мелодии",
+    "artworkUrl100": "./musics/cover.svg",
+    "previewUrl": "./musics/quiet-space.wav",
+    "trackTimeMillis": 23415
+  },
+  {
+    "trackId": 10003,
+    "trackName": "Городские огни",
+    "artistName": "Волна · CC0",
+    "collectionName": "После заката",
+    "artworkUrl100": "./musics/cover.svg",
+    "previewUrl": "./musics/city-lights.wav",
+    "trackTimeMillis": 17143
+  },
+  {
+    "trackId": 10004,
+    "trackName": "Нежный дождь",
+    "artistName": "Волна · CC0",
+    "collectionName": "Тихие мелодии",
+    "artworkUrl100": "./musics/cover.svg",
+    "previewUrl": "./musics/soft-rain.wav",
+    "trackTimeMillis": 21818
+  },
+  {
+    "trackId": 10005,
+    "trackName": "Зелёный сад",
+    "artistName": "Волна · CC0",
+    "collectionName": "Медленный ритм",
+    "artworkUrl100": "./musics/cover.svg",
+    "previewUrl": "./musics/garden.wav",
+    "trackTimeMillis": 18824
+  },
+  {
+    "trackId": 10006,
+    "trackName": "Первые звёзды",
+    "artistName": "Волна · CC0",
+    "collectionName": "После заката",
+    "artworkUrl100": "./musics/cover.svg",
+    "previewUrl": "./musics/first-stars.wav",
+    "trackTimeMillis": 21333
+  }
+]

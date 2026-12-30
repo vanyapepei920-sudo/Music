@@ -1,0 +1,4 @@
+The original synthesized audio files in this directory are dedicated to the public domain under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The recordings were generated for this project without third-party samples or recordings. The generator is in ../tools/generate_music.py.
